@@ -2,112 +2,224 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة إدارة الدعوات</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f6fb;
-      color: #202b45;
-      padding: 25px;
-    }
-    .container {
-      max-width: 850px;
-      margin: 40px auto;
-    }
-    .header {
-      background: #172b4d;
-      color: white;
-      padding: 30px;
-      border-radius: 18px;
-      margin-bottom: 22px;
-    }
-    .header h1 { margin: 0 0 10px; }
-    .card {
-      background: white;
-      padding: 25px;
-      border-radius: 16px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 18px #172b4d10;
-    }
-    input {
-      width: 100%;
-      padding: 14px;
-      border: 1px solid #ddd;
-      border-radius: 9px;
-      margin: 8px 0 14px;
-      font-size: 16px;
-    }
-    button {
-      border: 0;
-      padding: 13px 20px;
-      border-radius: 9px;
-      background: #3157a4;
-      color: white;
-      cursor: pointer;
-      font-size: 15px;
-      margin: 4px;
-    }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    .secondary { background: #65748b; }
-    .danger { background: #b83b48; }
-    .hidden { display: none; }
-    .code {
-      border: 1px solid #e5e9f0;
-      padding: 15px;
-      border-radius: 10px;
-      margin-top: 12px;
-      overflow-wrap: anywhere;
-    }
-    .token {
-      direction: ltr;
-      display: block;
-      font-size: 13px;
-      color: #3157a4;
-      margin: 8px 0;
-    }
-    #message { margin: 12px 0; }
-    .success { color: green; }
-    .error { color: #b42318; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة الدعوات</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f3f5fa;
+  color: #202b45;
+}
+
+.container {
+  max-width: 850px;
+  margin: 35px auto;
+}
+
+.header {
+  background: #172b4d;
+  color: white;
+  padding: 30px;
+  border-radius: 18px;
+  margin-bottom: 22px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 18px #172b4d12;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+button {
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 9px;
+  background: #3157a4;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+  margin: 5px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.secondary { background: #65748b; }
+.danger { background: #b83b48; }
+.green { background: #168451; }
+
+.hidden { display: none !important; }
+
+.message {
+  padding: 13px;
+  margin: 12px 0;
+  border-radius: 9px;
+  display: none;
+  overflow-wrap: anywhere;
+}
+
+.message.error {
+  display: block;
+  color: #b42318;
+  background: #fff0ee;
+}
+
+.message.success {
+  display: block;
+  color: #087443;
+  background: #e8f7ef;
+}
+
+.message.info {
+  display: block;
+  color: #3157a4;
+  background: #edf3ff;
+}
+
+.code {
+  border: 1px solid #e5e9f0;
+  padding: 16px;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+.token {
+  display: block;
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: #f3f5fa;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 10px 0;
+  color: #3157a4;
+}
+
+.empty {
+  text-align: center;
+  padding: 25px;
+  color: #65748b;
+}
+
+@media(max-width: 500px) {
+  body { padding: 12px; }
+  .card { padding: 18px; }
+  button { width: 100%; margin: 5px 0; }
+}
+</style>
 </head>
+
 <body>
+
 <div class="container">
+
   <div class="header">
-    <h1>لوحة إدارة الدعوات</h1>
+    <h1>لوحة إدارة الدعوات ❤️</h1>
     <p>إدارة وإنشاء أكواد الدعوة بسهولة</p>
   </div>
 
+  <!-- تسجيل الدخول -->
   <div class="card" id="loginCard">
+
     <h2>تسجيل دخول المشرف</h2>
-    <input id="email" type="email" placeholder="البريد الإلكتروني">
-    <input id="password" type="password" placeholder="كلمة المرور">
-    <button id="loginBtn" onclick="login()">تسجيل الدخول</button>
+
+    <div id="loginMessage" class="message"></div>
+
+    <form id="loginForm">
+
+      <input
+        id="email"
+        type="email"
+        placeholder="البريد الإلكتروني"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        id="password"
+        type="password"
+        placeholder="كلمة المرور"
+        autocomplete="current-password"
+        required
+      >
+
+      <button id="loginBtn" type="submit">
+        تسجيل الدخول
+      </button>
+
+    </form>
   </div>
 
+  <!-- لوحة التحكم -->
   <div id="dashboard" class="hidden">
+
     <div class="card">
+
       <h2>مرحباً بك في لوحة التحكم ❤️</h2>
-      <button onclick="createCode()">+ إنشاء كود دعوة جديد</button>
-      <button class="secondary" onclick="loadCodes()">تحديث الأكواد</button>
-      <button class="danger" onclick="logout()">تسجيل الخروج</button>
-      <div id="message"></div>
+
+      <div id="dashboardMessage" class="message"></div>
+
+      <button id="createBtn">
+        + إنشاء كود دعوة جديد
+      </button>
+
+      <button id="refreshBtn" class="secondary">
+        تحديث الأكواد
+      </button>
+
+      <button id="logoutBtn" class="danger">
+        تسجيل الخروج
+      </button>
+
     </div>
 
     <div class="card">
+
       <h2>أكواد الدعوة</h2>
-      <div id="codesList">جاري تحميل الأكواد...</div>
+
+      <div id="codesList">
+        جاري تحميل الأكواد...
+      </div>
+
     </div>
+
   </div>
+
 </div>
 
 <script>
-const SUPABASE_URL = "https://shziwjrcesrbzbbmbmii.supabase.co";
-const SUPABASE_KEY = "sb_publishable_RFO-_0P5M8e5i4br-j0YhQ_cg2GPnEs";
+
+// =================================
+// إعداد Supabase
+// =================================
+
+const SUPABASE_URL =
+"https://shziwjrcesrbzbbmbmii.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_RFO-_0P5M8e5i4br-j0YhQ_cg2GPnEs";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -116,64 +228,302 @@ const db = window.supabase.createClient(
 
 const $ = id => document.getElementById(id);
 
-function showMessage(text, type = "") {
-  $("message").textContent = text;
-  $("message").className = type;
+let busy = false;
+
+
+// =================================
+// الرسائل
+// =================================
+
+function message(text, type = "info", target = "dashboardMessage") {
+
+  const element = $(target);
+
+  element.textContent = text;
+  element.className = "message " + type;
+
 }
 
-async function login() {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  alert("تم الضغط على زر تسجيل الدخول");
+function clearMessage(target) {
 
-  $("loginBtn").disabled = true;
-  showMessage("");
+  $(target).textContent = "";
+  $(target).className = "message";
 
-  try {
-    const { error } = await db.auth.signInWithPassword({
-      email, password
-    });
-
-    if (error) throw error;
-    await checkAdmin();
-  } catch (error) {
-    showMessage(error.message, "error");
-  } finally {
-    $("loginBtn").disabled = false;
-  }
 }
 
-async function checkAdmin() {
-  const { data: { user } } = await db.auth.getUser();
 
-  if (!user) {
-    $("loginCard").classList.remove("hidden");
-    $("dashboard").classList.add("hidden");
-    return;
-  }
+// =================================
+// إظهار الصفحات
+// =================================
 
-  const { data, error } = await db
-    .from("invitation_admins")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
+function showLogin() {
 
-  if (error || !data) {
-    await db.auth.signOut();
-    showMessage("هذا الحساب ليس لديه صلاحية المشرف.", "error");
-    return;
-  }
+  $("loginCard").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+
+}
+
+function showDashboard() {
 
   $("loginCard").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
-  showMessage("تم تسجيل الدخول بنجاح", "success");
-  await loadCodes();
+
 }
 
-async function createCode() {
-  showMessage("جاري إنشاء كود الدعوة...");
+
+// =================================
+// تسجيل الدخول
+// =================================
+
+$("loginForm").addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  if (busy) return;
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+
+    message(
+      "أدخلي البريد الإلكتروني وكلمة المرور.",
+      "error",
+      "loginMessage"
+    );
+
+    return;
+  }
+
+  busy = true;
+
+  $("loginBtn").disabled = true;
+  $("loginBtn").textContent = "جاري تسجيل الدخول...";
+
+  clearMessage("loginMessage");
 
   try {
+
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await checkAdmin();
+
+  } catch (error) {
+
+    showLogin();
+
+    message(
+      "تعذر تسجيل الدخول: " + error.message,
+      "error",
+      "loginMessage"
+    );
+
+  } finally {
+
+    busy = false;
+
+    $("loginBtn").disabled = false;
+    $("loginBtn").textContent = "تسجيل الدخول";
+
+  }
+
+});
+
+
+// =================================
+// التحقق من المشرف
+// =================================
+
+async function checkAdmin() {
+
+  try {
+
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!sessionData.session) {
+
+      showLogin();
+      return;
+
+    }
+
+    const { data: userData, error: userError } =
+      await db.auth.getUser();
+
+    if (userError) throw userError;
+
+    const user = userData.user;
+
+    if (!user) {
+
+      showLogin();
+      return;
+
+    }
+
+    const { data, error } = await db
+      .from("invitation_admins")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) {
+
+      throw new Error(
+        "خطأ في التحقق من صلاحية المشرف: " + error.message
+      );
+
+    }
+
+    if (!data) {
+
+      await db.auth.signOut();
+
+      showLogin();
+
+      message(
+        "هذا الحساب ليس لديه صلاحية المشرف.",
+        "error",
+        "loginMessage"
+      );
+
+      return;
+
+    }
+
+    showDashboard();
+
+    message(
+      "تم تسجيل الدخول بنجاح ❤️",
+      "success"
+    );
+
+    await loadCodes();
+
+  } catch (error) {
+
+    showLogin();
+
+    message(
+      error.message,
+      "error",
+      "loginMessage"
+    );
+
+  }
+
+}
+
+
+// =================================
+// تحميل الأكواد
+// =================================
+
+async function loadCodes() {
+
+  $("codesList").textContent = "جاري تحميل الأكواد...";
+
+  try {
+
+    const { data, error } = await db
+      .from("invitation_codes")
+      .select("id, number, token")
+      .order("number", { ascending: true });
+
+    if (error) throw error;
+
+    $("codesList").replaceChildren();
+
+    if (!data || data.length === 0) {
+
+      const empty = document.createElement("div");
+
+      empty.className = "empty";
+      empty.textContent = "لا توجد أكواد دعوة حتى الآن.";
+
+      $("codesList").appendChild(empty);
+
+      return;
+
+    }
+
+    data.forEach(item => {
+
+      const card = document.createElement("div");
+      card.className = "code";
+
+      const heading = document.createElement("strong");
+
+      heading.textContent = "دعوة رقم " + item.number;
+
+      const token = document.createElement("span");
+
+      token.className = "token";
+      token.textContent = item.token;
+
+      const copy = document.createElement("button");
+
+      copy.className = "green";
+      copy.textContent = "نسخ الرمز";
+
+      copy.addEventListener("click", async () => {
+
+        try {
+
+          await navigator.clipboard.writeText(item.token);
+
+          copy.textContent = "تم النسخ ✓";
+
+        } catch {
+
+          message(
+            "تعذر النسخ. انسخي الرمز يدويًا.",
+            "error"
+          );
+
+        }
+
+      });
+
+      card.append(heading, token, copy);
+
+      $("codesList").appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    $("codesList").textContent =
+      "تعذر تحميل الأكواد: " + error.message;
+
+  }
+
+}
+
+
+// =================================
+// إنشاء كود دعوة
+// =================================
+
+async function createCode() {
+
+  if (busy) return;
+
+  busy = true;
+  $("createBtn").disabled = true;
+
+  message("جاري إنشاء كود الدعوة...");
+
+  try {
+
     const { data: existing, error: readError } = await db
       .from("invitation_codes")
       .select("number");
@@ -199,73 +549,90 @@ async function createCode() {
 
     if (error) throw error;
 
-    showMessage("تم إنشاء كود الدعوة بنجاح ❤️", "success");
+    message(
+      "تم إنشاء كود الدعوة بنجاح ❤️",
+      "success"
+    );
+
     await loadCodes();
 
   } catch (error) {
-    showMessage("تعذر إنشاء الكود: " + error.message, "error");
+
+    message(
+      "تعذر إنشاء الكود: " + error.message,
+      "error"
+    );
+
+  } finally {
+
+    busy = false;
+    $("createBtn").disabled = false;
+
   }
+
 }
 
-async function loadCodes() {
-  $("codesList").textContent = "جاري تحميل الأكواد...";
 
-  const { data, error } = await db
-    .from("invitation_codes")
-    .select("id, number, token")
-    .order("number", { ascending: true });
-
-  if (error) {
-    $("codesList").textContent = "تعذر تحميل الأكواد: " + error.message;
-    return;
-  }
-
-  if (!data.length) {
-    $("codesList").textContent = "لا توجد أكواد دعوة حتى الآن.";
-    return;
-  }
-
-  $("codesList").replaceChildren();
-
-  data.forEach(item => {
-    const card = document.createElement("div");
-    card.className = "code";
-
-    const heading = document.createElement("strong");
-    heading.textContent = "دعوة رقم " + item.number;
-
-    const token = document.createElement("span");
-    token.className = "token";
-    token.textContent = item.token;
-
-    const copy = document.createElement("button");
-    copy.textContent = "نسخ الرمز";
-    copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(item.token);
-        copy.textContent = "تم النسخ ✓";
-      } catch {
-        showMessage("تعذر النسخ. انسخي الرمز يدويًا.", "error");
-      }
-    };
-
-    card.append(heading, token, copy);
-    $("codesList").appendChild(card);
-  });
-}
+// =================================
+// تسجيل الخروج
+// =================================
 
 async function logout() {
-  await db.auth.signOut();
-  $("dashboard").classList.add("hidden");
-  $("loginCard").classList.remove("hidden");
-  showMessage("تم تسجيل الخروج");
+
+  $("logoutBtn").disabled = true;
+
+  try {
+
+    const { error } = await db.auth.signOut();
+
+    if (error) throw error;
+
+    showLogin();
+
+    $("password").value = "";
+
+    clearMessage("loginMessage");
+
+    message(
+      "تم تسجيل الخروج بنجاح.",
+      "success",
+      "loginMessage"
+    );
+
+  } catch (error) {
+
+    message(
+      "تعذر تسجيل الخروج: " + error.message,
+      "error"
+    );
+
+  } finally {
+
+    $("logoutBtn").disabled = false;
+
+  }
+
 }
 
-db.auth.onAuthStateChange(() => {
-  setTimeout(checkAdmin, 0);
-});
+
+// =================================
+// ربط الأزرار
+// =================================
+
+$("createBtn").addEventListener("click", createCode);
+
+$("refreshBtn").addEventListener("click", loadCodes);
+
+$("logoutBtn").addEventListener("click", logout);
+
+
+// =================================
+// فحص تسجيل الدخول عند فتح الموقع
+// =================================
 
 checkAdmin();
+
 </script>
+
 </body>
 </html>
